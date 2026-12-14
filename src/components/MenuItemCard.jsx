@@ -6,7 +6,7 @@ function MenuItemCard({ item, onAdd, onView }) {
       <h3>{item.name}</h3>
       <p className="muted">{item.description}</p>
       <p className="price">RM {item.price.toFixed(2)}</p>
-      <button className="btn" disabled={!item.available} onClick={onAdd}>
+      <button type="button" className="btn" disabled={!item.available} onClick={onAdd}>
         {item.available ? 'Add to cart' : 'Sold out'}
       </button>
       {onView && (

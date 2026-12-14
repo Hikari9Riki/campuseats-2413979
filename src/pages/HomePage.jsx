@@ -1,12 +1,14 @@
 import { Link } from 'react-router'
 import { useVendors } from '../hooks/useVendors.js'
 import { useCart } from '../hooks/useCart.js'
+import { useAuth } from '../hooks/useAuth.js'
 import VendorCard from '../components/VendorCard.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 function HomePage() {
   const { vendors, loading, error, reload } = useVendors()
   const { recentlyViewed, clearRecentlyViewed } = useCart()
+  const { user } = useAuth()
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={reload} />
@@ -30,9 +32,11 @@ function HomePage() {
     return typeof entry === 'object' && entry !== null ? entry : null
   }
 
-  const viewedItems = recentlyViewed
-    .map(resolveViewedItem)
-    .filter((item) => item && item.vendorId)
+  const viewedItems = user
+    ? recentlyViewed
+        .map(resolveViewedItem)
+        .filter((item) => item && item.vendorId)
+    : []
 
   return (
     <>
@@ -48,7 +52,7 @@ function HomePage() {
       <section>
         <div className="row">
           <h2 className="section-title">Recently viewed</h2>
-          {viewedItems.length > 0 && (
+          {user && viewedItems.length > 0 && (
             <button
               type="button"
               className="btn btn-small"
@@ -59,7 +63,11 @@ function HomePage() {
           )}
         </div>
 
-        {viewedItems.length === 0 ? (
+        {!user ? (
+          <p className="muted">
+            <Link to="/login">Log in</Link> to track your recently viewed items.
+          </p>
+        ) : viewedItems.length === 0 ? (
           <p className="muted">
             No items viewed yet. Open a vendor menu and click “View item →” on any dish.
           </p>

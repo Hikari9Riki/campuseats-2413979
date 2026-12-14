@@ -1,11 +1,18 @@
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
+import { useAuth } from '../hooks/useAuth.js'
+
+const EMPTY_LIST = []
 
 export function CartProvider({ children }) {
-  const [cart, setCart] = useLocalStorage('campuseats-cart', [])
-  const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
-  // Personal feature (matric last digit 9): Recently viewed items persisted in localStorage
-  const [recentlyViewed, setRecentlyViewed] = useLocalStorage('campuseats-recently-viewed', [])
+  const { user } = useAuth()
+  const [cart, setCart] = useLocalStorage('campuseats-cart', EMPTY_LIST)
+  const [orders, setOrders] = useLocalStorage('campuseats-orders', EMPTY_LIST)
+
+  // Personal feature (matric last digit 9): Recently viewed items saved per user
+  // under 'ce-recent-' + user.uid; guests pass null so nothing is saved.
+  const recentKey = user ? 'ce-recent-' + user.uid : null
+  const [recentlyViewed, setRecentlyViewed] = useLocalStorage(recentKey, EMPTY_LIST)
 
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
   const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
@@ -45,12 +52,13 @@ export function CartProvider({ children }) {
       placedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     }
     setOrders((prev) => [newOrder, ...prev])
-    setCart([])
+    setCart(EMPTY_LIST)
     return newOrder
   }
 
-  // Personal feature (last digit 9): save recently viewed item with its vendor info
+  // Personal feature (last digit 9): save recently viewed item for signed-in users
   function recordView(item, vendor) {
+    if (!user) return
     const entry = {
       id: item.id,
       name: item.name,
@@ -65,7 +73,10 @@ export function CartProvider({ children }) {
   }
 
   function clearRecentlyViewed() {
-    setRecentlyViewed([])
+    setRecentlyViewed(EMPTY_LIST)
+    if (user?.uid) {
+      window.localStorage.removeItem('ce-recent-' + user.uid)
+    }
   }
 
   const value = {

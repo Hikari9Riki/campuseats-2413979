@@ -1,8 +1,10 @@
 import MenuItemCard from './MenuItemCard.jsx'
 import { useCart } from '../hooks/useCart.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 function MenuList({ items, vendor }) {
   const { addToCart, recordView } = useCart()
+  const { user } = useAuth()
 
   if (items.length === 0) {
     return <p className="muted">No items on this menu yet.</p>
@@ -15,7 +17,7 @@ function MenuList({ items, vendor }) {
           key={item.id}
           item={item}
           onAdd={() => addToCart(item)}
-          onView={() => vendor && recordView(item, vendor)}
+          onView={user && vendor ? () => recordView(item, vendor) : undefined}
         />
       ))}
     </div>
