@@ -9,6 +9,7 @@ import CartPage from './pages/CartPage.jsx'
 import OrdersPage from './pages/OrdersPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import SeedPage from './pages/SeedPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
               <Route index element={<HomePage />} />
               <Route path="vendor/:id" element={<VendorPage />} />
               <Route path="login" element={<LoginPage />} />
+              {import.meta.env.DEV && <Route path="seed" element={<SeedPage />} />}
               <Route path="register" element={<RegisterPage />} />
 
               {/* Everything inside ProtectedRoute needs a signed-in user */}

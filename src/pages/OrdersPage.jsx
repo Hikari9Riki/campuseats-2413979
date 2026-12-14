@@ -1,8 +1,18 @@
 import { Link } from 'react-router'
-import { useCart } from '../hooks/useCart.js'
+import { useMyOrders } from '../hooks/useMyOrders.js'
+import OrderStatus from '../components/OrderStatus.jsx'
+import OrderActions from '../components/OrderActions.jsx'
+import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 function OrdersPage() {
-  const { orders } = useCart()
+  const { orders, loading, error } = useMyOrders()
+
+  if (loading) return <Loading />
+  if (error) {
+    return (
+      <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+    )
+  }
 
   if (orders.length === 0) {
     return (
@@ -17,27 +27,25 @@ function OrdersPage() {
   return (
     <section>
       <h2 className="section-title">My Orders</h2>
+      <p className="muted">Status updates appear here live.</p>
       <ul className="order-list">
         {orders.map((order) => (
           <li key={order.id} className="card">
-            <div className="row">
-              <h3>Order for {order.name}</h3>
-              <span className="status open">Placed</span>
-            </div>
-            <p className="muted">
-              Mahallah: {order.mahallah} &middot; Pickup time: {order.pickupTime}
+            <p className="cart-name">
+              {order.vendorName} &middot; pickup {order.pickupTime}
             </p>
-            {order.items && order.items.length > 0 && (
-              <ul className="cart-list" style={{ marginTop: '0.5rem' }}>
-                {order.items.map((line) => (
-                  <li key={line.item.id} className="row" style={{ padding: '0.25rem 0' }}>
-                    <span>{line.qty}x {line.item.name}</span>
-                    <span>RM {(line.item.price * line.qty).toFixed(2)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="cart-total">Total: RM {Number(order.total).toFixed(2)}</p>
+            <p className="muted">
+              {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
+            </p>
+            <p className="muted">
+              Placed{' '}
+              {order.createdAt
+                ? order.createdAt.toDate().toLocaleString('en-MY')
+                : 'just now'}
+            </p>
+            <p className="price">RM {Number(order.total).toFixed(2)}</p>
+            <OrderStatus status={order.status} />
+            {order.status === 'Received' && <OrderActions order={order} />}
           </li>
         ))}
       </ul>

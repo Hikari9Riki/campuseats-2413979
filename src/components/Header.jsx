@@ -3,17 +3,12 @@ import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
 
 function Header() {
-  const { count, clearRecentlyViewed } = useCart()
+  const { count } = useCart()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
   async function handleLogout() {
-    const uid = user?.uid
     await logout()
-    clearRecentlyViewed()
-    if (uid) {
-      window.localStorage.removeItem('ce-recent-' + uid)
-    }
     navigate('/')
   }
 

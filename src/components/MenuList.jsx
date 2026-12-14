@@ -1,9 +1,10 @@
 import MenuItemCard from './MenuItemCard.jsx'
 import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { recordRecentItem } from '../services/recent.js'
 
-function MenuList({ items, vendor }) {
-  const { addToCart, recordView } = useCart()
+function MenuList({ items }) {
+  const { addToCart } = useCart()
   const { user } = useAuth()
 
   if (items.length === 0) {
@@ -17,7 +18,7 @@ function MenuList({ items, vendor }) {
           key={item.id}
           item={item}
           onAdd={() => addToCart(item)}
-          onView={user && vendor ? () => recordView(item, vendor) : undefined}
+          onView={user ? () => recordRecentItem(user.uid, item) : undefined}
         />
       ))}
     </div>

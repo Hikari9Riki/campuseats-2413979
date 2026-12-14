@@ -1,41 +1,20 @@
 import { Link } from 'react-router'
 import { useVendors } from '../hooks/useVendors.js'
-import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { useRecentItems } from '../hooks/useRecentItems.js'
 import VendorCard from '../components/VendorCard.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 function HomePage() {
   const { vendors, loading, error, reload } = useVendors()
-  const { recentlyViewed, clearRecentlyViewed } = useCart()
   const { user } = useAuth()
+  const { recentItems, clearRecent } = useRecentItems()
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={reload} />
 
-  // Resolve items from either saved metadata or live vendor data
-  function resolveViewedItem(entry) {
-    const itemId = typeof entry === 'string' ? entry : entry.id
-    for (const vendor of vendors) {
-      const found = vendor.menu.find((m) => m.id === itemId)
-      if (found) {
-        return {
-          id: found.id,
-          name: found.name,
-          price: found.price,
-          category: found.category,
-          vendorId: vendor.id,
-          vendorName: vendor.name,
-        }
-      }
-    }
-    return typeof entry === 'object' && entry !== null ? entry : null
-  }
-
   const viewedItems = user
-    ? recentlyViewed
-        .map(resolveViewedItem)
-        .filter((item) => item && item.vendorId)
+    ? recentItems.filter((item) => item && item.vendorId)
     : []
 
   return (
@@ -56,7 +35,7 @@ function HomePage() {
             <button
               type="button"
               className="btn btn-small"
-              onClick={clearRecentlyViewed}
+              onClick={clearRecent}
             >
               Clear
             </button>
@@ -79,7 +58,7 @@ function HomePage() {
                 to={`/vendor/${item.vendorId}`}
                 className="card"
               >
-                <span className="tag">{item.category}</span>
+                {item.category && <span className="tag">{item.category}</span>}
                 <h3>{item.name}</h3>
                 <p className="muted">{item.vendorName}</p>
                 {typeof item.price === 'number' && (
