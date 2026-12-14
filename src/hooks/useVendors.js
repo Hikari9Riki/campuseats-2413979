@@ -9,8 +9,6 @@ export function useVendors() {
 
   useEffect(() => {
     const controller = new AbortController()
-    setLoading(true)
-    setError(null)
 
     fetch('/api/vendors.json', { signal: controller.signal })
       .then((res) => {
