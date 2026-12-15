@@ -8,7 +8,7 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 function HomePage() {
   const { vendors, loading, error, reload } = useVendors()
   const { user } = useAuth()
-  const { recentItems, clearRecent } = useRecentItems()
+  const { recentItems, error: recentError, clearRecent } = useRecentItems()
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={reload} />
@@ -41,6 +41,10 @@ function HomePage() {
             </button>
           )}
         </div>
+
+        {recentError && (
+          <p className="field-error" role="alert">{recentError}</p>
+        )}
 
         {!user ? (
           <p className="muted">

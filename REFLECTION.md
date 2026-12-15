@@ -27,3 +27,45 @@ return onSnapshot(
 
 - **What happened & cause:** Sign-in succeeded, but CampusEats reported missing permissions when reading menus or running the seed page. The Firestore test rule had expired on 3 December 2026.
 - **Fix:** Published scoped rules that allow menu reads, restrict seeding to the lab account, and limit order and Recently viewed access to the signed-in owner. Verified the seed, a TakaYoooo test order, and matching Recently viewed entries in the app and console.
+
+## Week 7
+
+### 1. One rule from `firestore.rules` explained line by line
+```
+match /orders/{orderId} {
+  allow read: if signedIn() && (resource.data.studentUid == request.auth.uid
+    || resource.data.vendorOwnerUid == request.auth.uid || isAdmin());
+  allow create: if signedIn()
+    && request.resource.data.studentUid == request.auth.uid
+    && request.resource.data.status == 'Received'
+    && request.resource.data.vendorOwnerUid == vendorOwner(request.resource.data.vendorId);
+  allow update: if signedIn()
+    && resource.data.vendorOwnerUid == request.auth.uid
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+  allow update: if signedIn()
+    && resource.data.studentUid == request.auth.uid
+    && resource.data.status == 'Received'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime']);
+  allow delete: if signedIn()
+    && resource.data.studentUid == request.auth.uid
+    && resource.data.status == 'Received';
+}
+```
+The `allow read` rule only lets a signed-in user read an order if their `uid` matches `studentUid`, matches `vendorOwnerUid`, or their profile has `role == 'admin'`; every guest or other student is denied. The `allow create` rule forces new orders to be attributed to the caller (`studentUid == request.auth.uid`), start in `'Received'` status, and carry the real shop owner's `vendorOwnerUid` looked up from `vendors/{vendorId}` via `vendorOwner(...)` so a student cannot spoof another user or forge a completed status. The first `allow update` rule lets only the shop's `vendorOwnerUid` change the order, and `diff(resource.data).affectedKeys().hasOnly(['status'])` stops even the vendor from altering the price, items, or student details. The second `allow update` and `allow delete` rules let the student change only `pickupTime` or cancel the order, and the `resource.data.status == 'Received'` condition blocks both actions as soon as the stall moves the order to `Preparing`.
+
+### 2. Who can read and who can write each collection
+
+| Collection / Path | Who can read | Who can write |
+| --- | --- | --- |
+| `users/{uid}` | That user (`isUser(uid)`) or an admin (`isAdmin()`) | User can create their own doc only with `role == 'student'`; user can update own doc without changing `role`; only admin can change roles or delete |
+| `vendors/{vendorId}` | Anyone if `approved == true`, plus admin or the vendor's `ownerUid` | Signed-in user can create an unapproved application (`ownerUid == request.auth.uid` and `approved == false`); owner can update non-approval/owner fields (like `isOpen`); admin can create, approve/update, or delete |
+| `vendors/{vendorId}/menu/{itemId}` | Anyone (`if true`) | Only the shop's owner (`vendorOwner(vendorId) == request.auth.uid`) or an admin |
+| `orders/{orderId}` | The student (`studentUid`), the shop owner (`vendorOwnerUid`), or an admin | Signed-in student can create own `Received` order; vendor owner can update only `status`; student can update only `pickupTime` or delete while `status == 'Received'` |
+| `recent/{uid}` (Digit 9 feature) | Only that user (`isUser(uid)`) | Only that user (`isUser(uid)`) |
+
+### 3. Why hiding vendor buttons in React is not enough
+Hiding buttons in `Header.jsx` or wrapping `/dashboard` in `RoleRoute` only controls what the React UI draws inside the user's browser; it provides zero actual security. Because the Firebase web config and SDK are loaded on the client, any signed-in student can open browser DevTools (F12) or run a short script that calls `updateDoc(doc(db, 'vendors', '2413979-taka-yo', 'menu', '2413979-m1'), { price: 0.01 })` directly against Firestore without ever visiting `/dashboard`. What actually stops unauthorized reads and writes is `firestore.rules`, which Google's Firestore servers evaluate on every single database request using the verified `request.auth.uid` token and server-side document lookups like `vendorOwner(vendorId)` and `isAdmin()`. Even if a student bypasses every React component and calls the Firestore API directly, the server checks `vendorOwner(vendorId) == request.auth.uid`, sees that it is false, and rejects the request with `permission-denied`.
+
+### Week 7 verification
+
+I published the rules and confirmed that TakaYoooo's vendor dashboard showed its menu and an incoming order. The Week 6 sample order needed a `vendorOwnerUid` field so the Week 7 vendor query could find it. I added the matching UID and verified that marking the order Preparing appeared in My Orders. The Firestore Rules Playground allowed the order owner's read, denied a different account's read of that order, and denied that account access to the owner's Recently viewed document.
