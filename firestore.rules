@@ -59,5 +59,9 @@ service cloud.firestore {
         && resource.data.status == 'Received';
     }
 
+    // B6 Personal feature (matric last digit 9): Recently viewed items per user
+    match /recent/{uid} {
+      allow read, write: if isUser(uid);
+    }
   }
 }
