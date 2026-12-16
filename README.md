@@ -1,6 +1,6 @@
 # CampusEats
 
-Firebase Hosting target: https://campuseats-2413979.web.app (deployment pending).
+Live on Firebase Hosting: https://campuseats-2413979.web.app
 
 Run the Week 8 tests with `npm run test:run`. With the Firebase CLI installed and
 signed in, run `npm run deploy` to build and publish Hosting and Firestore rules.
