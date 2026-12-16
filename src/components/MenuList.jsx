@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import MenuItemCard from './MenuItemCard.jsx'
 import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -6,6 +7,8 @@ import { recordRecentItem } from '../services/recent.js'
 function MenuList({ items }) {
   const { addToCart } = useCart()
   const { user } = useAuth()
+  const uid = user?.uid
+  const handleView = useCallback((item) => recordRecentItem(uid, item), [uid])
 
   if (items.length === 0) {
     return <p className="muted">No items on this menu yet.</p>
@@ -17,8 +20,8 @@ function MenuList({ items }) {
         <MenuItemCard
           key={item.id}
           item={item}
-          onAdd={() => addToCart(item)}
-          onView={user ? () => recordRecentItem(user.uid, item) : undefined}
+          onAdd={addToCart}
+          onView={uid ? handleView : undefined}
         />
       ))}
     </div>
