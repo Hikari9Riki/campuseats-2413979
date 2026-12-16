@@ -7,6 +7,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { updateRecentItems } from '../features.js'
 
 // Personal feature (matric last digit 9): live recently viewed items at recent/{uid}
 export function subscribeToRecent(uid, onData, onError) {
@@ -29,7 +30,7 @@ export async function recordRecentItem(uid, item) {
     vendorId: item.vendorId,
     vendorName: item.vendorName ?? '',
   }
-  const items = [entry, ...prev.filter((v) => v.id !== item.id)].slice(0, 5)
+  const items = updateRecentItems(prev, entry)
   await setDoc(ref, { items, updatedAt: serverTimestamp() })
 }
 
