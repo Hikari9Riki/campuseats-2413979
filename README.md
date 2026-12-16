@@ -1,5 +1,10 @@
 # CampusEats
 
+Firebase Hosting target: https://campuseats-2413979.web.app (deployment pending).
+
+Run the Week 8 tests with `npm run test:run`. With the Firebase CLI installed and
+signed in, run `npm run deploy` to build and publish Hosting and Firestore rules.
+
 A cross-platform food-ordering app for BICS 3301 (IIUM). Built with React + Vite.
 
 ## Running

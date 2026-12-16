@@ -69,3 +69,19 @@ Hiding buttons in `Header.jsx` or wrapping `/dashboard` in `RoleRoute` only cont
 ### Week 7 verification
 
 I published the rules and confirmed that TakaYoooo's vendor dashboard showed its menu and an incoming order. The Week 6 sample order needed a `vendorOwnerUid` field so the Week 7 vendor query could find it. I added the matching UID and verified that marking the order Preparing appeared in My Orders. The Firestore Rules Playground allowed the order owner's read, denied a different account's read of that order, and denied that account access to the owner's Recently viewed document.
+
+## Week 8
+
+### 1. Tests and the bugs they would catch
+
+The checkout tests check a complete order and confirm that all three missing fields are reported together. They check the opening and closing boundaries as well as times just before opening and after closing, so an accidental change to the allowed time range will fail a test. The menu card tests check the price format, confirm the Add to cart button passes the selected dish, and check that a sold-out dish cannot be ordered using that button. The protected route tests use a mock session to catch both a guest getting through to My Orders and a signed-in user being redirected away from it. The Recently Viewed tests catch duplicates, incorrect ordering, losing the updated dish details, or showing more than five entries.
+
+### 2. Deployment and deep links
+
+I configured Firebase Hosting to publish the Vite build from `dist` and to serve `index.html` for routes such as `/orders`. The same deploy script includes the existing Firestore rules alongside Hosting. The production build succeeded, but Firebase rejected the saved CLI login because it had expired. The fix for that error is to reauthenticate with `firebase login --reauth` and retry the deployment. The target is https://campuseats-2413979.web.app, which still needs a successful release and a live deep-link check.
+
+### 3. One decision I would change
+
+I would plan the order ownership fields before migrating the Week 6 sample data. In Week 7 the vendor dashboard began querying by `vendorOwnerUid`, which the old sample order did not have. That meant an order could still appear on the student side while being absent from the vendor dashboard. I would add a migration and verify the same order from both accounts before relying on the new query. I would also include an explicit check that a vendor status change reaches the student's tracker.
+
+The 07:00 test failed as expected when I changed the opening time to 09:00 in a disposable copy, and the project kept its original hours.

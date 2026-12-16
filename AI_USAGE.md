@@ -91,3 +91,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 
 - **Codex follow-up:** Compared the Week 7 implementation with the lab sheet. The initial seed wrote `ownerUid: null` for every demo vendor, so rerunning it could remove an existing shop assignment. Updated seeding to preserve the existing owner and verified lint and the production build.
 - **Live verification:** Codex helped publish the approved rules, configure the lab roles and TakaYoooo ownership, and capture the dashboard and three Rules Playground results. The legacy test order had no `vendorOwnerUid`, so I linked it to the approved vendor account before using it to verify the status flow.
+
+## Week 8: Performance, testing and Firebase Hosting
+
+- **Tool and request:** I asked Codex to continue CampusEats from Week 7 and implement the performance, testing, Hosting, and Recently Viewed requirements in Lab Sheet 08.
+- **What I kept or changed:** I kept the existing cart cleanup, checkout wording, and development-only seed route. I used stable cart and menu callbacks, memoized the menu cards, and split the administrative routes into lazy chunks. I added focused Vitest tests for checkout, the menu card, the protected route, and Recently Viewed.
+- **What AI got wrong:** The first deployment attempt relied on the cached Firebase CLI login. The CLI listed the account, but Firebase rejected its expired credentials when the deploy ran. The project still needs reauthentication and a successful release.
+- **Verification:** The 14 tests passed, lint passed, and Vite emitted separate dashboard and admin chunks. The terminal screenshot records the test run.
